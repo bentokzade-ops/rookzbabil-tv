@@ -71,6 +71,29 @@
   .marka p { margin-top:24px; font-size:34px; opacity:.85; }
   .marka .kredi { position:absolute; bottom:14px; right:24px; font-size:13px; opacity:.25; letter-spacing:.02em; }
 
+
+  /* Ara slayt: Rookz Babil ailesi (danışmanlar) */
+  .aile { background:radial-gradient(circle at 50% 30%, #1414c8 0, var(--blue) 50%, var(--navy) 100%); text-align:center; }
+  .aile::before { content:""; position:absolute; inset:0; opacity:.06;
+                  background:repeating-linear-gradient(-45deg, var(--lime) 0 2px, transparent 2px 46px); }
+  .aile .bas { position:absolute; left:0; right:0; top:56px; }
+  .aile .bas img { height:64px; }
+  .aile .bas h2 { margin-top:18px; font-size:66px; font-weight:800; letter-spacing:-.01em; }
+  .aile .bas h2 em { font-style:normal; color:var(--lime); }
+  .aile .izgara { position:absolute; left:70px; right:70px; top:270px; bottom:40px; display:flex; flex-wrap:wrap;
+                  justify-content:center; align-content:center; gap:34px 26px; }
+  .aile .kisi { width:262px; display:flex; flex-direction:column; align-items:center; opacity:0; transform:translateY(24px);
+                transition:opacity .7s ease, transform .7s ease; }
+  .aile.on .kisi { opacity:1; transform:none; }
+  .aile .yuz { width:190px; height:190px; border-radius:50%; overflow:hidden; border:5px solid var(--lime); background:var(--lime);
+               color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:68px; font-weight:800;
+               box-shadow:0 14px 40px rgba(0,0,0,.35); }
+  .aile .yuz img { width:100%; height:100%; object-fit:cover; display:block; }
+  .aile .kisi b { margin-top:16px; font-size:29px; font-weight:700; line-height:1.15; white-space:nowrap; }
+  .aile .kisi small { margin-top:6px; font-size:16px; letter-spacing:.05em; opacity:.7; white-space:nowrap; }
+  .aile .kisi small.ust { color:var(--lime); opacity:1; font-weight:700; }
+  .aile .kisi span { margin-top:8px; font-size:24px; font-weight:600; color:var(--lime); }
+
   /* Bilgilendirme videosu */
   .vid { background:radial-gradient(circle at 50% 40%, #1414c8 0, var(--blue) 45%, var(--navy) 100%); }
   .vid::before { content:""; position:absolute; inset:0; opacity:.06;
@@ -124,6 +147,18 @@
   var AYAR = {
     sure: 9000,          // bir ilanın ekranda kalma süresi (ms)
     markaHer: 8,         // her 8 ilanda bir marka slaytı
+    aileHer: 10,         // her 10 ilanda bir "Rookz Babil Ailesi" (danışmanlar) slaytı
+    aileSure: 11000,
+    // İlanı olmayan ekip üyeleri de aile slaytında görünsün (fotoğraf: foto/danisman/<telefon>.jpg)
+    ekip: [
+      { ad: 'Neval Durmaz', unvan: 'Ofis Yöneticisi', tel: '0 507 445 55 66', foto: 'foto/danisman/05074455566.jpg' },
+      { ad: 'Ramazan Atlı', tel: '0 532 786 15 19' }
+    ],
+    // Aile slaytında gösterilmeyecekler (ilan kartlarını etkilemez)
+    aileGizle: ['Özlem Y.'],
+    // Aile slaytında sabit sıra (listede olmayanlar sona, kendi kurallarıyla eklenir)
+    aileSira: ['Özgür Durmaz', 'Neval Durmaz', 'Özkan Tok', 'Hasan Tuğsuz', 'Arda Durmaz', 'Barış Çakırgöz',
+               'Gülser Enç', 'Sultan Yıldırım', 'Mert Tekin', 'Sibel Işıkırık', 'Mahmud Ceylan', 'Ramazan Atlı'],
     video: false,        // bilgilendirme videoları kapalı (açmak için true)
     videoHer: 8,         // açıksa: her 8 ilandan sonra bir video
     markaSure: 6000,
@@ -210,6 +245,35 @@
     return d;
   }
 
+  // ---- Rookz Babil ailesi: ilanlardaki tüm danışmanlar; önce unvanlı, sonra fotoğraflı olanlar ----
+  function aileSlayt() {
+    var m = {}, l = [];
+    ILANLAR.forEach(function (i) {
+      var d = i.danisman; if (!d || !d.ad || (AYAR.aileGizle || []).indexOf(d.ad) >= 0) return;
+      var k = (d.tel || d.ad).replace(/\D/g, '') || d.ad;
+      if (!m[k]) { m[k] = { ad: d.ad, tel: d.tel, foto: d.foto, unvan: d.unvan, n: 0 }; l.push(m[k]); }
+      m[k].n++; if (!m[k].foto && d.foto) m[k].foto = d.foto;
+    });
+    (AYAR.ekip || []).forEach(function (e) {
+      var k = (e.tel || e.ad).replace(/\D/g, '') || e.ad;
+      if (m[k]) { if (e.unvan) m[k].unvan = e.unvan; if (e.foto) m[k].foto = e.foto; return; }
+      m[k] = { ad: e.ad, tel: e.tel, foto: e.foto, unvan: e.unvan, n: 0 }; l.push(m[k]);
+    });
+    if (!l.length) return null;
+    function oncelik(k) { return /broker|owner/i.test(k.unvan || '') ? 0 : k.unvan ? 1 : 2; }
+    function sabit(k) { var x = (AYAR.aileSira || []).indexOf(k.ad); return x < 0 ? 999 : x; }
+    l.sort(function (a, b) { return (sabit(a) - sabit(b)) || (oncelik(a) - oncelik(b)) || (!!b.foto - !!a.foto) || (b.n - a.n) || a.ad.localeCompare(b.ad, 'tr'); });
+    var d = document.createElement('div'); d.className = 'slide aile';
+    d.innerHTML = '<div class="bas"><img src="logo.png" alt=""><h2>Rookz Babil <em>Ailesi</em></h2></div>' +
+      '<div class="izgara">' + l.map(function (k, j) {
+        return '<div class="kisi" style="transition-delay:' + (300 + j * 120) + 'ms"><div class="yuz">' +
+          (k.foto ? '<img src="' + esc(k.foto) + '" alt="">' : esc(k.ad.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toLocaleUpperCase('tr-TR'))) +
+          '</div><b>' + esc(k.ad) + '</b><small' + (k.unvan ? ' class="ust"' : '') + '>' + esc((k.unvan || 'Gayrimenkul Danışmanı').toLocaleUpperCase('tr-TR')) + '</small>' +
+          (k.tel ? '<span>' + esc(k.tel) + '</span>' : '') + '</div>';
+      }).join('') + '</div>';
+    return d;
+  }
+
   // ---- Bilgilendirme videoları: her seferinde sıradaki (TV kapanıp açılsa da kaldığı yerden) ----
   function videoSlayt() {
     var d = document.createElement('div'); d.className = 'slide vid';
@@ -241,7 +305,9 @@
     var vidVar = AYAR.video && (window.VIDEOLAR || []).length > 0;
     ILANLAR.forEach(function (i, n) {
       if (vidVar && n > 0 && n % AYAR.videoHer === 0) s.push({ el: videoSlayt(), video: true });
-      if (n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
+      var aile = n > 0 && AYAR.aileHer && n % AYAR.aileHer === 0;
+      if (aile) { var a = aileSlayt(); if (a) s.push({ el: a, sure: AYAR.aileSure }); else aile = false; }
+      if (!aile && n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
       s.push({ el: ilanSlayt(i), sure: AYAR.sure, no: n + 1 });
     });
     if (vidVar) s.push({ el: videoSlayt(), video: true });
@@ -271,6 +337,8 @@
   sira.forEach(function (s) { kok.appendChild(s.el); });
 
   var k = -1, bar = document.getElementById('ilerleme'), say = document.getElementById('say');
+  // Deneme için: ?aile adresiyle doğrudan danışman slaytından başlar
+  if (/aile/.test(location.search)) { for (var q = 0; q < sira.length; q++) if (sira[q].el.classList.contains('aile')) { k = q - 1; sira[q].sure = 600000; break; } }
   function goster() {
     var eski = sira[k]; if (eski) eski.el.classList.remove('on');
     // Yeni ilan listesi hazırsa tur başında geç (sayfa yenilenmez, müzik kesilmez)
