@@ -127,6 +127,27 @@
   .butce .alt .cta { margin-left:auto; font-size:31px; font-weight:700; text-align:right; line-height:1.3; }
   .butce .alt .cta em { font-style:normal; color:var(--lime); }
 
+
+  /* ---- Haftanın fırsatı: tam ekran fotoğraf + öne çıkan bant ---- */
+  .firsat .foto { width:100%; }
+  .firsat .foto::after { background:linear-gradient(180deg, rgba(0,0,40,.4) 0%, transparent 24%, transparent 45%, rgba(0,0,60,.94) 80%); }
+  .firsat .rozet { top:162px; left:64px; }
+  .firsat .bant { position:absolute; left:64px; top:52px; z-index:3; display:flex; align-items:center; gap:18px;
+                  background:var(--lime); color:var(--blue); font-weight:800; font-size:52px; letter-spacing:.04em;
+                  padding:14px 40px 14px 30px; border-radius:20px; box-shadow:0 0 0 0 rgba(180,255,0,.6); animation:parla 2.2s ease-out infinite; }
+  .firsat .bant svg { width:50px; height:50px; }
+  @keyframes parla { 0% { box-shadow:0 0 0 0 rgba(180,255,0,.55); } 100% { box-shadow:0 0 0 34px rgba(180,255,0,0); } }
+  .firsat .panel { left:0; top:auto; bottom:0; height:auto; padding:0 64px 44px 64px; display:grid;
+                   grid-template-columns:1fr auto; grid-template-rows:auto auto auto; column-gap:60px; align-items:end; }
+  .firsat .konum { grid-column:1; grid-row:1; font-size:30px; }
+  .firsat .baslik, .firsat.dan .baslik { grid-column:1; grid-row:2; margin-top:12px; font-size:58px; -webkit-line-clamp:2; text-shadow:0 3px 18px rgba(0,0,0,.5); }
+  .firsat .ozellik { grid-column:1; grid-row:3; margin-top:22px; }
+  .firsat .ozellik span { background:rgba(0,0,80,.55); font-size:28px; }
+  .firsat .fiyat { grid-column:2; grid-row:1 / 3; margin-top:0; text-align:right; }
+  .firsat .fiyat b { font-size:104px; text-shadow:0 4px 22px rgba(0,0,0,.45); }
+  .firsat .danisman { grid-column:2; grid-row:3; margin-top:22px; background:rgba(0,0,80,.7); }
+  .firsat .no { display:none; }
+
   /* Bilgilendirme videosu */
   .vid { background:radial-gradient(circle at 50% 40%, #1414c8 0, var(--blue) 45%, var(--navy) 100%); }
   .vid::before { content:""; position:absolute; inset:0; opacity:.06;
@@ -182,6 +203,8 @@
     markaHer: 8,         // her 8 ilanda bir marka slaytı
     aileHer: 10,         // her 10 ilanda bir "Rookz Babil Ailesi" (danışmanlar) slaytı
     aileSure: 11000,
+    // Haftanın fırsatı: ilan numarası (boş bırakılırsa gösterilmez); her 15 ilanda bir (7., 22., 37. ...)
+    firsat: { no: '1350988223', her: 15, kayma: 7, sure: 12000 },
     butceHer: 20,        // her 20 ilanda bir "Bütçenize göre" slaytı (5., 25., 45. ... ilandan önce)
     butceKayma: 5,
     butceSure: 12000,
@@ -321,6 +344,17 @@
     return d;
   }
 
+  // ---- Haftanın fırsatı ----
+  function firsatSlayt() {
+    var f = AYAR.firsat || {}; if (!f.no) return null;
+    var i = ILANLAR.filter(function (x) { return String(x.no) === String(f.no); })[0]; if (!i) return null;
+    var d = ilanSlayt(i); d.classList.add('firsat');
+    var b = document.createElement('div'); b.className = 'bant';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>HAFTANIN FIRSATI';
+    d.appendChild(b);
+    return d;
+  }
+
   // ---- Bütçenize göre: satılıkları fiyat aralıklarına böler ----
   function sayiFiyat(f) { var n = parseInt(String(f || '').replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; }
   function kisaTL(n) {
@@ -413,7 +447,9 @@
       if (aile) { var a = aileSlayt(); if (a) s.push({ el: a, sure: AYAR.aileSure }); else aile = false; }
       var butce = !aile && AYAR.butceHer && n % AYAR.butceHer === (AYAR.butceKayma || 0) % AYAR.butceHer;
       if (butce) { var b = butceSlayt(); if (b) s.push({ el: b, sure: AYAR.butceSure }); else butce = false; }
-      if (!aile && !butce && n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
+      var fr = AYAR.firsat || {}, firsat = !aile && !butce && fr.no && fr.her && n % fr.her === (fr.kayma || 0) % fr.her;
+      if (firsat) { var fs = firsatSlayt(); if (fs) s.push({ el: fs, sure: fr.sure || 12000 }); else firsat = false; }
+      if (!aile && !butce && !firsat && n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
       s.push({ el: ilanSlayt(i), sure: AYAR.sure, no: n + 1 });
     });
     if (vidVar) s.push({ el: videoSlayt(), video: true });
@@ -444,7 +480,7 @@
 
   var k = -1, bar = document.getElementById('ilerleme'), say = document.getElementById('say');
   // Deneme için: ?aile adresiyle doğrudan danışman slaytından başlar
-  var testSinif = (location.search.match(/aile|butce/) || [])[0];
+  var testSinif = (location.search.match(/aile|butce|firsat/) || [])[0];
   if (testSinif) { for (var q = 0; q < sira.length; q++) if (sira[q].el.classList.contains(testSinif)) { k = q - 1; sira[q].sure = 600000; break; } }
   function goster() {
     var eski = sira[k]; if (eski) eski.el.classList.remove('on');
