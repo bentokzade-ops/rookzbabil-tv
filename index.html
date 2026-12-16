@@ -119,13 +119,13 @@
 </div>
 
 <script src="ilanlar.js"></script>
-<script src="videolar.js"></script>
 <script>
 (function () {
   var AYAR = {
     sure: 9000,          // bir ilanın ekranda kalma süresi (ms)
-    markaHer: 24,        // her 24 ilanda bir marka slaytı
-    videoHer: 8,         // her 8 ilandan sonra bir bilgilendirme videosu
+    markaHer: 8,         // her 8 ilanda bir marka slaytı
+    video: false,        // bilgilendirme videoları kapalı (açmak için true)
+    videoHer: 8,         // açıksa: her 8 ilandan sonra bir video
     markaSure: 6000,
     yenile: 6 * 3600e3,  // 6 saatte bir ilanları yeniden çek (müzik durmadan)
     muzik: (function () { var a = []; for (var n = 1; n <= 19; n++) a.push('muzik/' + (n < 10 ? '0' : '') + n + '.mp3'); return a; })(),
@@ -238,7 +238,7 @@
   var sira = [], yeniSira = null, kok = document.getElementById('slides');
   function kur() {
     var s = [];
-    var vidVar = (window.VIDEOLAR || []).length > 0;
+    var vidVar = AYAR.video && (window.VIDEOLAR || []).length > 0;
     ILANLAR.forEach(function (i, n) {
       if (vidVar && n > 0 && n % AYAR.videoHer === 0) s.push({ el: videoSlayt(), video: true });
       if (n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
@@ -325,7 +325,7 @@
   }
   goster();
   setInterval(function () {
-    fetch('videolar.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+    if (AYAR.video) fetch('videolar.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
       .then(function (js) { (new Function(js))(); }).catch(function () {});
     fetch('ilanlar.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
       .then(function (js) { (new Function(js))(); veriAl(); if (ILANLAR.length) yeniSira = kur(); })
