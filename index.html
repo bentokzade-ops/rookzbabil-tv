@@ -88,6 +88,7 @@
   .aile .yuz { width:190px; height:190px; border-radius:50%; overflow:hidden; border:5px solid var(--lime); background:var(--lime);
                color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:68px; font-weight:800;
                box-shadow:0 14px 40px rgba(0,0,0,.35); }
+  .sil { width:78%; height:78%; margin-top:22%; display:block; }
   .aile .yuz img { width:100%; height:100%; object-fit:cover; display:block; }
   .aile .kisi b { margin-top:16px; font-size:29px; font-weight:700; line-height:1.15; white-space:nowrap; }
   .aile .kisi small { margin-top:6px; font-size:16px; letter-spacing:.05em; opacity:.7; white-space:nowrap; }
@@ -152,13 +153,15 @@
     // İlanı olmayan ekip üyeleri de aile slaytında görünsün (fotoğraf: foto/danisman/<telefon>.jpg)
     ekip: [
       { ad: 'Neval Durmaz', unvan: 'Ofis Yöneticisi', tel: '0 507 445 55 66', foto: 'foto/danisman/05074455566.jpg' },
-      { ad: 'Ramazan Atlı', tel: '0 532 786 15 19' }
+      { ad: 'Ramazan Atlı', tel: '0 532 786 15 19', foto: 'foto/danisman/05327861519.jpg' }
     ],
     // Aile slaytında gösterilmeyecekler (ilan kartlarını etkilemez)
     aileGizle: ['Özlem Y.'],
     // Aile slaytında sabit sıra (listede olmayanlar sona, kendi kurallarıyla eklenir)
     aileSira: ['Özgür Durmaz', 'Neval Durmaz', 'Özkan Tok', 'Hasan Tuğsuz', 'Arda Durmaz', 'Barış Çakırgöz',
-               'Gülser Enç', 'Sultan Yıldırım', 'Mert Tekin', 'Sibel Işıkırık', 'Mahmud Ceylan', 'Ramazan Atlı'],
+               'Gülser Enç', 'Sultan Yıldırım', 'Mert Tekin', 'Mahmud Ceylan', 'Ramazan Atlı', 'Sibel Işıkırık'],
+    // Fotoğrafı olmayanlarda baş harf yerine ikon
+    ikon: { 'Sibel Işıkırık': 'kadin' },
     video: false,        // bilgilendirme videoları kapalı (açmak için true)
     videoHer: 8,         // açıksa: her 8 ilandan sonra bir video
     markaSure: 6000,
@@ -208,6 +211,15 @@
   }
   addEventListener('resize', sigdir); sigdir();
 
+  var IKON = {
+    kadin: '<svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 10C31 10 23 25 24 41c1 12-2 20-7 27 9 4 20 3 27-2h12c7 5 18 6 27 2-5-7-8-15-7-27 1-16-7-31-26-31z"/><path fill="currentColor" stroke="var(--lime)" stroke-width="3" d="M14 102c2-18 17-30 36-30s34 12 36 30z"/></svg>',
+    erkek: '<svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="17" fill="currentColor"/><path fill="currentColor" d="M18 100c2-18 15-30 32-30s30 12 32 30z"/></svg>'
+  };
+  function yuzIc(ad, foto) {
+    if (foto) return '<img src="' + esc(foto) + '" alt="">';
+    var t = (AYAR.ikon || {})[ad]; if (t && IKON[t]) return IKON[t];
+    return esc(ad.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toLocaleUpperCase('tr-TR'));
+  }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   var PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 
@@ -230,7 +242,7 @@
         '<div class="ozellik">' + (i.ozellikler || []).slice(0, 6).map(function (o) { return '<span>' + esc(o) + '</span>'; }).join('') + '</div>' +
         '<div class="fiyat">' + fiyat + '</div>' +
         (i.danisman && i.danisman.ad
-          ? '<div class="danisman"><div class="ikon">' + (i.danisman.foto ? '<img src="' + esc(i.danisman.foto) + '" alt="">' : esc(i.danisman.ad.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toLocaleUpperCase('tr-TR'))) + '</div>' +
+          ? '<div class="danisman"><div class="ikon">' + yuzIc(i.danisman.ad, i.danisman.foto) + '</div>' +
             '<div><small>' + esc((i.danisman.unvan || 'Gayrimenkul Danışmanı').toLocaleUpperCase('tr-TR')) + '</small><b>' + esc(i.danisman.ad) + '</b>' + (i.danisman.tel ? '<span>' + esc(i.danisman.tel) + '</span>' : '') + '</div></div>'
           : '') +
         (i.no ? '<div class="no">sahibinden.com ilan no: ' + esc(i.no) + '</div>' : '') +
@@ -267,7 +279,7 @@
     d.innerHTML = '<div class="bas"><img src="logo.png" alt=""><h2>Rookz Babil <em>Ailesi</em></h2></div>' +
       '<div class="izgara">' + l.map(function (k, j) {
         return '<div class="kisi" style="transition-delay:' + (300 + j * 120) + 'ms"><div class="yuz">' +
-          (k.foto ? '<img src="' + esc(k.foto) + '" alt="">' : esc(k.ad.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toLocaleUpperCase('tr-TR'))) +
+          yuzIc(k.ad, k.foto) +
           '</div><b>' + esc(k.ad) + '</b><small' + (k.unvan ? ' class="ust"' : '') + '>' + esc((k.unvan || 'Gayrimenkul Danışmanı').toLocaleUpperCase('tr-TR')) + '</small>' +
           (k.tel ? '<span>' + esc(k.tel) + '</span>' : '') + '</div>';
       }).join('') + '</div>';
