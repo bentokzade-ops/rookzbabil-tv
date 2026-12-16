@@ -440,7 +440,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Mert Tekin",
-   "tel": "0 555 038 55 46"
+   "tel": "0 555 038 55 46",
+   "foto": "foto/danisman/05550385546.jpg"
   }
  },
  {
@@ -519,7 +520,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Mert Tekin",
-   "tel": "0 555 038 55 46"
+   "tel": "0 555 038 55 46",
+   "foto": "foto/danisman/05550385546.jpg"
   }
  },
  {
@@ -545,7 +547,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Mert Tekin",
-   "tel": "0 555 038 55 46"
+   "tel": "0 555 038 55 46",
+   "foto": "foto/danisman/05550385546.jpg"
   }
  },
  {
@@ -1170,7 +1173,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Mert Tekin",
-   "tel": "0 555 038 55 46"
+   "tel": "0 555 038 55 46",
+   "foto": "foto/danisman/05550385546.jpg"
   }
  },
  {
@@ -1836,7 +1840,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Mahmud Ceylan",
-   "tel": "0 542 831 92 31"
+   "tel": "0 542 831 92 31",
+   "foto": "foto/danisman/05428319231.jpg"
   }
  },
  {
@@ -2073,7 +2078,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Mert Tekin",
-   "tel": "0 555 038 55 46"
+   "tel": "0 555 038 55 46",
+   "foto": "foto/danisman/05550385546.jpg"
   }
  },
  {
