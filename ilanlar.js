@@ -1,6 +1,60 @@
 // Otomatik üretildi: tools/tv_ilanlar.py
 window.ILANLAR = [
  {
+  "no": "1345827802",
+  "url": "https://www.sahibinden.com/ilan/emlak-konut-satilik-diyarbakir-diclekent-medya-mahallesinde-merkezi-konumda-1345827802/detay",
+  "baslik": "Diyarbakır Diclekent Medya Mahallesinde Merkezi Konumda",
+  "durum": "Satılık",
+  "konum": "Kayapınar / Medya Mh.",
+  "fiyat": "4.075.000 TL",
+  "ozellikler": [
+   "Daire",
+   "3+1",
+   "155 m² net",
+   "2. kat",
+   "16-20 yaşında",
+   "Kombi doğalgaz"
+  ],
+  "fotolar": [
+   "foto/1345827802-0.jpg",
+   "foto/1345827802-1.jpg",
+   "foto/1345827802-2.jpg",
+   "foto/1345827802-3.jpg"
+  ],
+  "danisman": {
+   "ad": "Gülser Enç",
+   "tel": "0 551 495 51 22",
+   "foto": "foto/danisman/05514955122.jpg"
+  }
+ },
+ {
+  "no": "1356990655",
+  "url": "https://www.sahibinden.com/ilan/emlak-konut-satilik-diyarbakir-yenisehirde-sifir-6-plus1-luks-villa-400-m2-1356990655/detay",
+  "baslik": "Diyarbakır Yenişehirde Sıfır 6+1 Lüks Villa 400 m²",
+  "durum": "Satılık",
+  "konum": "Yenişehir / Dokuzçeltik Mh.",
+  "fiyat": "15.000.000 TL",
+  "ozellikler": [
+   "Villa",
+   "6+1",
+   "330 m² net",
+   "Sıfır · oturuma hazır",
+   "Yerden Isıtma",
+   "Tapu Kaydı Yok"
+  ],
+  "fotolar": [
+   "foto/1356990655-0.jpg",
+   "foto/1356990655-1.jpg",
+   "foto/1356990655-2.jpg",
+   "foto/1356990655-3.jpg"
+  ],
+  "danisman": {
+   "ad": "Gülser Enç",
+   "tel": "0 551 495 51 22",
+   "foto": "foto/danisman/05514955122.jpg"
+  }
+ },
+ {
   "no": "1354347425",
   "url": "https://www.sahibinden.com/ilan/emlak-is-yeri-devren-satilik-bolgesinde-tek-turizm-ruhsatli-isletme-devren-satilik-1354347425/detay",
   "baslik": "Bölgesinde Tek Turizm Ruhsatlı İşletme Devren Satılık",
@@ -1071,7 +1125,7 @@ window.ILANLAR = [
  {
   "no": "1352643218",
   "url": "https://www.sahibinden.com/ilan/emlak-is-yeri-satilik-kayapinar-musa-anter-caddesi-arkasinda-satilik-75-m2-dukkan-1352643218/detay",
-  "baslik": "Kayapınar Musa Anter Caddesi Arkasında Satılık 75 M²",
+  "baslik": "Kayapınar Musa Anter Caddesi Arkasında Satılık 75 m²",
   "durum": "Satılık",
   "konum": "Kayapınar / Mezopotamya Mh.",
   "fiyat": "2.150.000 TL",
@@ -1335,7 +1389,7 @@ window.ILANLAR = [
  {
   "no": "1352394047",
   "url": "https://www.sahibinden.com/ilan/emlak-is-yeri-satilik-rookz-babil-den-yenihal-de-yatirimlik-150-m2-satilik-dukkan-1352394047/detay",
-  "baslik": "Yenihal'de Yatırımlık 150 M² Satılık Dükkan",
+  "baslik": "Yenihal'de Yatırımlık 150 m² Satılık Dükkan",
   "durum": "Satılık",
   "konum": "Bağlar / Bağcılar Mh.",
   "fiyat": "5.100.000 TL",
@@ -1709,7 +1763,7 @@ window.ILANLAR = [
  {
   "no": "1348832596",
   "url": "https://www.sahibinden.com/ilan/emlak-arsa-satilik-diyarbakir-mardin-yolu-uzeri-11.406-mt2-satilik-arsa-1348832596/detay",
-  "baslik": "Diyarbakır Mardin Yolu Üzeri 11.406 Mt2 Satılık Arsa",
+  "baslik": "Diyarbakır Mardin Yolu Üzeri 11.406 mt2 Satılık Arsa",
   "durum": "Satılık",
   "konum": "Bağlar / Özdemir Mh.",
   "fiyat": "12.000.000 TL",
@@ -1950,7 +2004,7 @@ window.ILANLAR = [
  {
   "no": "1344029650",
   "url": "https://www.sahibinden.com/ilan/emlak-is-yeri-kiralik-urfa-yolu-uzeri-next-office-plaza-alti-300-m2-kiralik-dukkan-1344029650/detay",
-  "baslik": "Urfa Yolu Üzeri Next Offıce Plaza Altı | 300 M² Kiralık",
+  "baslik": "Urfa Yolu Üzeri Next Offıce Plaza Altı | 300 m² Kiralık",
   "durum": "Kiralık",
   "konum": "Bağlar / Bağcılar Mh.",
   "fiyat": "310.000 TL",
@@ -2106,7 +2160,7 @@ window.ILANLAR = [
  {
   "no": "1343569509",
   "url": "https://www.sahibinden.com/ilan/emlak-is-yeri-kiralik-winston-avm-arkasi-250-m2-kiralik-dukkan-firsati-1343569509/detay",
-  "baslik": "Winston Avm Arkası 250 M2 Kiralık Dükkan Fırsatı",
+  "baslik": "Winston Avm Arkası 250 m2 Kiralık Dükkan Fırsatı",
   "durum": "Kiralık",
   "konum": "Yenişehir / Üçkuyu Mh.",
   "fiyat": "70.000 TL",
