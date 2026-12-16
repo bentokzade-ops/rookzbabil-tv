@@ -95,6 +95,38 @@
   .aile .kisi small.ust { color:var(--lime); opacity:1; font-weight:700; }
   .aile .kisi span { margin-top:8px; font-size:24px; font-weight:600; color:var(--lime); }
 
+
+  /* Ara slayt: bütçenize göre */
+  .butce { background:radial-gradient(circle at 50% 20%, #1414c8 0, var(--blue) 50%, var(--navy) 100%); }
+  .butce::before { content:""; position:absolute; inset:0; opacity:.06;
+                   background:repeating-linear-gradient(-45deg, var(--lime) 0 2px, transparent 2px 46px); }
+  .butce .bas { position:absolute; left:110px; right:110px; top:58px; display:flex; align-items:flex-end; justify-content:space-between; }
+  .butce .bas h2 { font-size:66px; font-weight:800; line-height:1; letter-spacing:-.01em; }
+  .butce .bas h2 em { font-style:normal; color:var(--lime); }
+  .butce .bas p { font-size:24px; opacity:.8; text-align:right; line-height:1.35; }
+  .butce .kartlar { position:absolute; left:110px; right:110px; top:180px; height:570px; display:flex; gap:30px; }
+  .butce .kart { flex:1; position:relative; border-radius:26px; overflow:hidden; background:var(--navy);
+                 box-shadow:0 20px 50px rgba(0,0,0,.35); opacity:0; transform:translateY(30px);
+                 transition:opacity .8s ease, transform .8s ease; }
+  .butce.on .kart { opacity:1; transform:none; }
+  .butce .kart .resim { position:absolute; inset:0; background-size:cover; background-position:center; transform:scale(1.08);
+                        transition:transform 12s linear; }
+  .butce.on .kart .resim { transform:scale(1); }
+  .butce .kart::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,110,.15) 0%, rgba(0,0,110,.55) 38%, rgba(0,0,80,.97) 66%); }
+  .butce .kart .ic { position:absolute; left:34px; right:30px; bottom:32px; z-index:1; }
+  .butce .kart .aralik { display:inline-block; background:var(--lime); color:var(--blue); font-weight:800; font-size:27px;
+                         padding:8px 18px; border-radius:12px; }
+  .butce .kart .adet { margin-top:18px; font-size:118px; font-weight:800; line-height:.9; }
+  .butce .kart .adet small { font-size:36px; font-weight:600; margin-left:10px; }
+  .butce .kart .tur { margin-top:14px; font-size:24px; opacity:.85; line-height:1.35; min-height:66px; }
+  .butce .kart .min { margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,.2); font-size:22px; opacity:.85; }
+  .butce .kart .min b { display:block; font-size:32px; color:var(--lime); opacity:1; }
+  .butce .alt { position:absolute; left:110px; right:110px; top:786px; display:flex; align-items:center; gap:26px; }
+  .butce .alt .ek { background:rgba(255,255,255,.09); border-radius:18px; padding:20px 30px; font-size:26px; white-space:nowrap; }
+  .butce .alt .ek b { color:var(--lime); font-size:30px; }
+  .butce .alt .cta { margin-left:auto; font-size:31px; font-weight:700; text-align:right; line-height:1.3; }
+  .butce .alt .cta em { font-style:normal; color:var(--lime); }
+
   /* Bilgilendirme videosu */
   .vid { background:radial-gradient(circle at 50% 40%, #1414c8 0, var(--blue) 45%, var(--navy) 100%); }
   .vid::before { content:""; position:absolute; inset:0; opacity:.06;
@@ -150,6 +182,9 @@
     markaHer: 8,         // her 8 ilanda bir marka slaytı
     aileHer: 10,         // her 10 ilanda bir "Rookz Babil Ailesi" (danışmanlar) slaytı
     aileSure: 11000,
+    butceHer: 20,        // her 20 ilanda bir "Bütçenize göre" slaytı (5., 25., 45. ... ilandan önce)
+    butceKayma: 5,
+    butceSure: 12000,
     // İlanı olmayan ekip üyeleri de aile slaytında görünsün (fotoğraf: foto/danisman/<telefon>.jpg)
     ekip: [
       { ad: 'Neval Durmaz', unvan: 'Ofis Yöneticisi', tel: '0 507 445 55 66', foto: 'foto/danisman/05074455566.jpg' },
@@ -286,6 +321,63 @@
     return d;
   }
 
+  // ---- Bütçenize göre: satılıkları fiyat aralıklarına böler ----
+  function sayiFiyat(f) { var n = parseInt(String(f || '').replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; }
+  function kisaTL(n) {
+    if (n >= 1e6) return (Math.round(n / 1e5) / 10).toLocaleString('tr-TR') + ' milyon TL';
+    if (n >= 1e3) return Math.round(n / 1e3).toLocaleString('tr-TR') + ' bin TL';
+    return n.toLocaleString('tr-TR') + ' TL';
+  }
+  function butceSlayt() {
+    var ARALIK = [[0, 5e6, '5 milyon altı'], [5e6, 1e7, '5 – 10 milyon'], [1e7, 2e7, '10 – 20 milyon'], [2e7, Infinity, '20 milyon üzeri']];
+    var gruplar = ARALIK.map(function () { return []; }), kira = [], devren = [];
+    ILANLAR.forEach(function (i) {
+      var f = sayiFiyat(i.fiyat); if (!f) return;
+      var d = i.durum || '';
+      if (/devren/i.test(d)) return devren.push(i);
+      if (/^kiral/i.test(d)) return kira.push(i);
+      if (!/satıl/i.test(d)) return;
+      for (var a = 0; a < ARALIK.length; a++) if (f >= ARALIK[a][0] && f < ARALIK[a][1]) { gruplar[a].push(i); break; }
+    });
+    if (!gruplar.some(function (g) { return g.length; })) return null;
+    function turler(g) {
+      var m = {}, l = [];
+      g.forEach(function (i) { var t = ((i.ozellikler || [])[0] || 'diğer').toLocaleLowerCase('tr-TR'); if (!m[t]) { m[t] = 0; l.push(t); } m[t]++; });
+      l.sort(function (a, b) { return m[b] - m[a]; });
+      return l.slice(0, 3).map(function (t) { return m[t] + ' ' + t; }).join(' · ');
+    }
+    var d = document.createElement('div'); d.className = 'slide butce';
+    d.innerHTML = '<div class="bas"><h2>Bütçenize göre <em>doğru mülk burada.</em></h2>' +
+      '<p>' + ILANLAR.length + ' güncel portföy<br>Rookz Babil Gayrimenkul</p></div>' +
+      '<div class="kartlar">' + gruplar.map(function (g, a) {
+        if (!g.length) return '';
+        var fotolu = g.filter(function (i) { return i.fotolar && i.fotolar.length; });
+        var guzel = fotolu.filter(function (i) { return /daire|villa|rezidans|müstakil|konut/i.test((i.ozellikler || [])[0] || ''); });
+        if (guzel.length) fotolu = guzel;
+        var r = fotolu.length ? fotolu[Math.floor(Math.random() * fotolu.length)].fotolar[0] : '';
+        var min = Math.min.apply(null, g.map(function (i) { return sayiFiyat(i.fiyat); }));
+        return '<div class="kart" style="transition-delay:' + (250 + a * 180) + 'ms">' +
+          (r ? '<div class="resim" style="background-image:url(\'' + esc(r) + '\')"></div>' : '') +
+          '<div class="ic"><div class="aralik">' + ARALIK[a][2] + '</div>' +
+          '<div class="adet"><span data-say="' + g.length + '">' + g.length + '</span><small>ilan</small></div>' +
+          '<div class="tur">' + esc(turler(g)) + '</div>' +
+          '<div class="min">en uygun<b>' + kisaTL(min) + '</b></div></div></div>';
+      }).join('') + '</div>' +
+      '<div class="alt">' +
+        (kira.length ? '<div class="ek">Kiralık <b>' + kira.length + '</b> ilan · aylık ' + kisaTL(Math.min.apply(null, kira.map(function (i) { return sayiFiyat(i.fiyat); }))) + '\'den</div>' : '') +
+        (devren.length ? '<div class="ek">Devren <b>' + devren.length + '</b> işletme</div>' : '') +
+        '<div class="cta">Bütçenizi söyleyin,<br><em>size uygun olanı hemen gösterelim.</em></div></div>';
+    return d;
+  }
+  function sayac(el) {
+    el.querySelectorAll('[data-say]').forEach(function (x, j) {
+      var hedef = +x.getAttribute('data-say'), t0 = null, gec = 400 + j * 180;
+      x.textContent = '0';
+      function adim(t) { if (!t0) t0 = t; var p = Math.min(1, Math.max(0, (t - t0 - gec) / 1400)); x.textContent = Math.round(hedef * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(adim); }
+      requestAnimationFrame(adim);
+    });
+  }
+
   // ---- Bilgilendirme videoları: her seferinde sıradaki (TV kapanıp açılsa da kaldığı yerden) ----
   function videoSlayt() {
     var d = document.createElement('div'); d.className = 'slide vid';
@@ -319,7 +411,9 @@
       if (vidVar && n > 0 && n % AYAR.videoHer === 0) s.push({ el: videoSlayt(), video: true });
       var aile = n > 0 && AYAR.aileHer && n % AYAR.aileHer === 0;
       if (aile) { var a = aileSlayt(); if (a) s.push({ el: a, sure: AYAR.aileSure }); else aile = false; }
-      if (!aile && n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
+      var butce = !aile && AYAR.butceHer && n % AYAR.butceHer === (AYAR.butceKayma || 0) % AYAR.butceHer;
+      if (butce) { var b = butceSlayt(); if (b) s.push({ el: b, sure: AYAR.butceSure }); else butce = false; }
+      if (!aile && !butce && n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
       s.push({ el: ilanSlayt(i), sure: AYAR.sure, no: n + 1 });
     });
     if (vidVar) s.push({ el: videoSlayt(), video: true });
@@ -350,7 +444,8 @@
 
   var k = -1, bar = document.getElementById('ilerleme'), say = document.getElementById('say');
   // Deneme için: ?aile adresiyle doğrudan danışman slaytından başlar
-  if (/aile/.test(location.search)) { for (var q = 0; q < sira.length; q++) if (sira[q].el.classList.contains('aile')) { k = q - 1; sira[q].sure = 600000; break; } }
+  var testSinif = (location.search.match(/aile|butce/) || [])[0];
+  if (testSinif) { for (var q = 0; q < sira.length; q++) if (sira[q].el.classList.contains(testSinif)) { k = q - 1; sira[q].sure = 600000; break; } }
   function goster() {
     var eski = sira[k]; if (eski) eski.el.classList.remove('on');
     // Yeni ilan listesi hazırsa tur başında geç (sayfa yenilenmez, müzik kesilmez)
@@ -371,6 +466,7 @@
       return videoGoster(s, bilgi);
     }
     s.el.classList.add('on');
+    sayac(s.el);
     say.textContent = s.no ? s.no + ' / ' + ILANLAR.length : '';
     // fotoğraflar slayt süresince sırayla
     var imgs = s.el.querySelectorAll('.foto img'), adim = s.sure / Math.max(imgs.length, 1);
