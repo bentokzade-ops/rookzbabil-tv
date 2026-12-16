@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rookz Babil · Portföy</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --blue:#0000a8; --navy:#00006e; --lime:#b4ff00; --cream:#f4f2ec; --font:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; cursor:none; }
+  /* Sahne her zaman 1920x1080 tasarlanır, ekrana sığdırılır */
+  #stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:center center;
+           background:var(--blue); font-family:var(--font); color:#fff; overflow:hidden; }
+  .slide { position:absolute; inset:0 0 120px 0; opacity:0; transition:opacity 1.1s ease; }
+  .slide.on { opacity:1; }
+
+  /* İlan slaytı */
+  .foto { position:absolute; left:0; top:0; width:1180px; height:100%; overflow:hidden; background:var(--navy); }
+  .foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.2s ease; }
+  .foto img.on { opacity:1; animation:kb var(--dur,9s) linear forwards; }
+  /* Dikey ya da küçük fotoğraf: kırpmadan, bulanık kopyasının önünde tam göster */
+  .foto img.tam { object-fit:contain; }
+  .foto .bulanik { position:absolute; inset:-60px; background-size:cover; background-position:center;
+                   filter:blur(40px) brightness(.55) saturate(1.2); opacity:0; transition:opacity 1.2s ease; }
+  .foto .bulanik.on { opacity:1; }
+  /* Fotoğrafı olmayan ilan: marka renklerinde yazılı tasarım */
+  .foto.yok { background:radial-gradient(circle at 30% 35%, #1a1ad0 0, var(--navy) 70%); display:flex; align-items:center; justify-content:center; }
+  .foto.yok::before { content:""; position:absolute; inset:0; opacity:.08;
+                      background:repeating-linear-gradient(-45deg, var(--lime) 0 2px, transparent 2px 46px); }
+  .yokYazi { position:relative; text-align:center; font-size:230px; font-weight:800; line-height:1; color:var(--lime); letter-spacing:-.03em; }
+  .yokYazi span { display:block; margin-top:26px; font-size:64px; font-weight:700; color:#fff; letter-spacing:.08em; }
+  .yokYazi em { display:block; margin-top:22px; font-style:normal; font-size:36px; font-weight:400; color:#fff; opacity:.7; letter-spacing:.3em; }
+  @keyframes kb { from { transform:scale(1.02) translate(0,0); } to { transform:scale(1.12) translate(-1.5%,-1%); } }
+  .foto::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 70%,rgba(0,0,168,.55)); pointer-events:none; }
+  .rozet { position:absolute; left:48px; top:44px; z-index:2; background:var(--lime); color:var(--blue); font-weight:800;
+           font-size:34px; letter-spacing:.06em; padding:14px 30px; border-radius:999px; }
+  .rozet.kira { background:#fff; }
+  .panel { position:absolute; left:1180px; right:0; top:0; bottom:0; padding:70px 64px 40px 64px; display:flex; flex-direction:column; }
+  .konum { font-size:28px; font-weight:500; color:var(--lime); display:flex; gap:12px; align-items:center; }
+  .konum svg { width:26px; height:26px; flex:none; }
+  .baslik { margin-top:22px; font-size:50px; line-height:1.15; font-weight:700; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .ozellik { margin-top:36px; display:flex; flex-wrap:wrap; gap:14px; }
+  .ozellik span { font-size:28px; font-weight:600; border:2px solid rgba(255,255,255,.35); padding:10px 22px; border-radius:14px; }
+  .fiyat { margin-top:auto; }
+  .fiyat small { display:block; font-size:24px; font-weight:400; opacity:.75; margin-bottom:6px; }
+  .fiyat b { font-size:84px; font-weight:800; color:var(--lime); letter-spacing:-.01em; line-height:1; }
+  .fiyat b.ara { font-size:56px; }
+  .fiyat b { white-space:nowrap; }
+  .fiyat b.uzun { font-size:70px; }
+  .fiyat b.cokuzun { font-size:60px; }
+  .yokYazi.tek span { font-size:120px; color:var(--lime); margin-top:0; }
+  .no { margin-top:18px; font-size:22px; opacity:.6; }
+  .dan .baslik { font-size:44px; -webkit-line-clamp:3; }
+  .dan .ozellik { margin-top:26px; }
+  .danisman { margin-top:30px; display:flex; align-items:center; gap:20px; background:rgba(255,255,255,.08);
+              border-left:6px solid var(--lime); border-radius:14px; padding:18px 24px; }
+  .danisman .ikon { width:64px; height:64px; flex:none; border-radius:50%; background:var(--lime); color:var(--blue);
+                    display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; }
+  .danisman .ikon { width:84px; height:84px; overflow:hidden; border:3px solid var(--lime); }
+  .danisman .ikon img { width:100%; height:100%; object-fit:cover; display:block; }
+  .danisman small { display:block; font-size:20px; opacity:.7; letter-spacing:.08em; }
+  .danisman b { display:block; font-size:32px; font-weight:700; line-height:1.2; }
+  .danisman span { display:block; font-size:30px; font-weight:600; color:var(--lime); }
+
+  /* Ara slayt (marka) */
+  .marka { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:var(--blue); }
+  .marka img { width:900px; }
+  .marka h1 { margin-top:60px; font-size:64px; font-weight:700; }
+  .marka h1 em { font-style:normal; color:var(--lime); }
+  .marka p { margin-top:24px; font-size:34px; opacity:.85; }
+  .marka .kredi { position:absolute; bottom:14px; right:24px; font-size:13px; opacity:.25; letter-spacing:.02em; }
+
+  /* Bilgilendirme videosu */
+  .vid { background:radial-gradient(circle at 50% 40%, #1414c8 0, var(--blue) 45%, var(--navy) 100%); }
+  .vid::before { content:""; position:absolute; inset:0; opacity:.06;
+                 background:repeating-linear-gradient(-45deg, var(--lime) 0 2px, transparent 2px 46px); }
+  .vid .kutu { position:absolute; left:690px; top:0; width:540px; height:960px; background:#000; box-shadow:0 0 80px rgba(0,0,0,.5); }
+  .vid video { width:100%; height:100%; object-fit:cover; display:block; }
+  .vid .sol, .vid .sag { position:absolute; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; }
+  .vid .sol { left:70px; width:560px; }
+  .vid .sag { right:70px; width:560px; }
+  .vid .seri { align-self:flex-start; white-space:nowrap; background:var(--lime); color:var(--blue); font-weight:800; font-size:22px;
+               letter-spacing:.06em; padding:12px 26px; border-radius:999px; }
+  .vid h2 { margin-top:34px; font-size:60px; line-height:1.12; font-weight:700; }
+  .vid .alt { margin-top:30px; font-size:28px; opacity:.7; line-height:1.4; }
+  .vid .sag h3 { font-size:46px; line-height:1.15; font-weight:700; }
+  .vid .sag h3 em { font-style:normal; color:var(--lime); }
+  .vid .sag p { margin-top:26px; font-size:28px; opacity:.75; line-height:1.4; }
+  .vid .sag b { margin-top:40px; font-size:58px; font-weight:800; color:var(--lime); white-space:nowrap; }
+  .vid .sag small { margin-top:8px; font-size:24px; opacity:.6; }
+
+  /* Alt şerit */
+  #bar { position:absolute; left:0; right:0; bottom:0; height:120px; background:var(--navy); display:flex; align-items:center; padding:0 56px; gap:40px; }
+  #bar img { height:72px; }
+  #bar .tel { margin-left:auto; font-size:40px; font-weight:700; }
+  #bar .tel small { font-size:24px; font-weight:400; opacity:.75; margin-right:16px; }
+  #bar .say { font-size:24px; opacity:.6; min-width:120px; text-align:right; }
+  #ilerleme { position:absolute; left:0; bottom:120px; height:6px; background:var(--lime); width:0; }
+
+  /* Tarayıcı sesli oynatmayı engellerse çıkan uyarı */
+  #sesUyari { position:absolute; right:48px; top:40px; z-index:9; display:none; align-items:center; gap:18px;
+              background:var(--lime); color:var(--blue); font-weight:700; font-size:30px; padding:18px 30px; border-radius:999px;
+              box-shadow:0 10px 30px rgba(0,0,0,.35); animation:nabiz 1.6s ease-in-out infinite; }
+  #sesUyari.on { display:flex; }
+  @keyframes nabiz { 50% { transform:scale(1.05); } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="slides"></div>
+  <div id="ilerleme"></div>
+  <div id="sesUyari">♪ Müzik için kumandada OK'a basın</div>
+  <div id="bar">
+    <img src="logo.png" alt="Rookz Babil" />
+    <div class="tel"><small>Tüm portföyümüz için</small>0412 504 74 84</div>
+    <div class="say" id="say"></div>
+  </div>
+</div>
+
+<script src="ilanlar.js"></script>
+<script src="videolar.js"></script>
+<script>
+(function () {
+  var AYAR = {
+    sure: 9000,          // bir ilanın ekranda kalma süresi (ms)
+    markaHer: 24,        // her 24 ilanda bir marka slaytı
+    videoHer: 8,         // her 8 ilandan sonra bir bilgilendirme videosu
+    markaSure: 6000,
+    yenile: 6 * 3600e3,  // 6 saatte bir ilanları yeniden çek (müzik durmadan)
+    muzik: (function () { var a = []; for (var n = 1; n <= 19; n++) a.push('muzik/' + (n < 10 ? '0' : '') + n + '.mp3'); return a; })(),
+    ses: 0.6             // 0–1 arası; asıl ses düzeyi TV kumandasından
+  };
+  // Deneme için: adresin sonuna ?hizli eklenirse ilanlar 1,5 sn'de geçer, video hemen gelir
+  if (/hizli/.test(location.search)) { AYAR.sure = 1500; AYAR.markaSure = 1000; }
+  var ILANLAR = [];
+  function veriAl() { ILANLAR = (window.ILANLAR || []).filter(function (i) { return i && (i.baslik || i.fiyat); }); }
+  veriAl();
+
+  // ---- Arka plan müziği: karışık sırayla, sonsuz ----
+  var calar = new Audio(), parcalar = [], uyari = document.getElementById('sesUyari'), videoAcik = false;
+  calar.volume = AYAR.ses; calar.preload = 'auto';
+  function karistir() {
+    var a = AYAR.muzik.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function sonraki() {
+    if (!parcalar.length) parcalar = karistir();
+    calar.src = parcalar.shift();
+    cal();
+  }
+  function cal() {
+    var p = calar.play();
+    if (p && p.catch) p.then(function () { uyari.classList.remove('on'); })
+                       .catch(function () { uyari.classList.add('on'); });
+  }
+  calar.addEventListener('ended', function () { if (!videoAcik) sonraki(); });
+  calar.addEventListener('error', function () { setTimeout(sonraki, 2000); });
+  // Engellendiyse kumandada herhangi bir tuş / dokunuş müziği başlatır
+  ['keydown', 'click', 'touchstart', 'pointerdown'].forEach(function (ev) {
+    addEventListener(ev, function () {
+      if (videoAcik) { var v = document.querySelector('.slide.on video'); if (v && v.muted) { v.muted = false; v.play(); } }
+      else if (calar.paused) cal();
+    }, true);
+  });
+  sonraki();
+
+  // Sahneyi ekrana sığdır
+  function sigdir() {
+    var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.getElementById('stage').style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  addEventListener('resize', sigdir); sigdir();
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  var PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+
+  function ilanSlayt(i) {
+    var d = document.createElement('div'); d.className = 'slide' + (i.danisman && i.danisman.ad ? ' dan' : '');
+    var kira = /kira/i.test(i.durum || '') && !/sat/i.test(i.durum || '');
+    // Fiyat varsa doğrudan yazılır; yoksa fiyat alanı hiç gösterilmez
+    var devren = /devren/i.test(i.durum || '');
+    var fiyat = i.fiyat ? '<small>' + (devren ? 'Devir bedeli' : kira ? 'Aylık kira' : 'Fiyat') + '</small><b class="' + (i.fiyat.length >= 15 ? 'cokuzun' : i.fiyat.length >= 13 ? 'uzun' : '') + '">' + esc(i.fiyat) + '</b>' : '';
+    d.innerHTML =
+      ((i.fotolar && i.fotolar.length)
+        ? '<div class="foto">' + i.fotolar.slice(0, 4).map(function (f) { return '<img loading="eager" src="' + esc(f) + '" alt="">'; }).join('')
+        : '<div class="foto yok"><div class="yokYazi' + ((i.ozellikler || []).some(function (o) { return /\+/.test(o); }) ? '' : ' tek') + '">' + esc((i.ozellikler || []).filter(function (o) { return /\+/.test(o); })[0] || '') +
+          '<span>' + esc(((i.ozellikler || [])[0] || 'Portföy').toLocaleUpperCase('tr-TR')) + '</span>' +
+          '<em>' + esc(((i.konum || '').split(' / ').pop() || '').toLocaleUpperCase('tr-TR')) + '</em></div>') +
+      '<div class="rozet' + (kira ? ' kira' : '') + '">' + esc((i.durum || 'Satılık').toLocaleUpperCase('tr-TR')) + '</div></div>' +
+      '<div class="panel">' +
+        (i.konum ? '<div class="konum">' + PIN + esc(i.konum) + '</div>' : '') +
+        '<div class="baslik">' + esc(i.baslik) + '</div>' +
+        '<div class="ozellik">' + (i.ozellikler || []).slice(0, 6).map(function (o) { return '<span>' + esc(o) + '</span>'; }).join('') + '</div>' +
+        '<div class="fiyat">' + fiyat + '</div>' +
+        (i.danisman && i.danisman.ad
+          ? '<div class="danisman"><div class="ikon">' + (i.danisman.foto ? '<img src="' + esc(i.danisman.foto) + '" alt="">' : esc(i.danisman.ad.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toLocaleUpperCase('tr-TR'))) + '</div>' +
+            '<div><small>' + esc((i.danisman.unvan || 'Gayrimenkul Danışmanı').toLocaleUpperCase('tr-TR')) + '</small><b>' + esc(i.danisman.ad) + '</b>' + (i.danisman.tel ? '<span>' + esc(i.danisman.tel) + '</span>' : '') + '</div></div>'
+          : '') +
+        (i.no ? '<div class="no">sahibinden.com ilan no: ' + esc(i.no) + '</div>' : '') +
+      '</div>';
+    return d;
+  }
+  function markaSlayt() {
+    var d = document.createElement('div'); d.className = 'slide marka';
+    d.innerHTML = '<img src="logo.png" alt=""><h1>Aradığınız doğru mülk <em>burada.</em></h1>' +
+                  '<p>' + ILANLAR.length + ' güncel portföy · Satılık & kiralık</p>' +
+                  '<div class="kredi">Music: Kevin MacLeod (incompetech.com) CC BY 4.0</div>';
+    return d;
+  }
+
+  // ---- Bilgilendirme videoları: her seferinde sıradaki (TV kapanıp açılsa da kaldığı yerden) ----
+  function videoSlayt() {
+    var d = document.createElement('div'); d.className = 'slide vid';
+    d.innerHTML = '<div class="sol"><div class="seri"></div><h2></h2><div class="alt">Rookz Babil Gayrimenkul<br>bilgilendirme serisi</div></div>' +
+                  '<div class="kutu"><video playsinline preload="none"></video></div>' +
+                  '<div class="sag"><h3>Aklınıza takılan<br>bir şey mi var? <em>Sorun.</em></h3>' +
+                  '<p>Danışmanlarımız mağazada,<br>size yardımcı olmaya hazır.</p><b>0412 504 74 84</b><small>Rookz Babil Gayrimenkul</small></div>';
+    return d;
+  }
+  function siradakiVideo() {
+    var v = window.VIDEOLAR || []; if (!v.length) return null;
+    var n = 0; try { n = parseInt(localStorage.getItem('tvVideoSira') || '0', 10) || 0; } catch (e) {}
+    var sec = v[n % v.length];
+    try { localStorage.setItem('tvVideoSira', String((n + 1) % v.length)); } catch (e) {}
+    return sec;
+  }
+  function muzikKis(kapat) {
+    var hedef = kapat ? 0 : AYAR.ses, adim = (hedef - calar.volume) / 15, i = 0;
+    var t = setInterval(function () {
+      calar.volume = Math.max(0, Math.min(1, calar.volume + adim));
+      if (++i >= 15) { clearInterval(t); calar.volume = hedef; if (kapat) calar.pause(); }
+    }, 60);
+    if (!kapat) { if (calar.ended || !calar.src) sonraki(); else cal(); }
+  }
+
+  var sira = [], yeniSira = null, kok = document.getElementById('slides');
+  function kur() {
+    var s = [];
+    var vidVar = (window.VIDEOLAR || []).length > 0;
+    ILANLAR.forEach(function (i, n) {
+      if (vidVar && n > 0 && n % AYAR.videoHer === 0) s.push({ el: videoSlayt(), video: true });
+      if (n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
+      s.push({ el: ilanSlayt(i), sure: AYAR.sure, no: n + 1 });
+    });
+    if (vidVar) s.push({ el: videoSlayt(), video: true });
+    if (!s.length) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
+    s.forEach(function (x) {
+      x.el.querySelectorAll('.foto img').forEach(function (im) {
+        im.onerror = function () { im.remove(); };
+        function olc() {
+          // yatay çerçeveye (1180x960) dikey ya da küçük fotoğraf sığmıyorsa tam göster + bulanık arka plan
+          if (im.naturalWidth / im.naturalHeight < 1.15 || im.naturalWidth < 900) {
+            im.classList.add('tam');
+            var b = x.el.querySelector('.foto .bulanik');
+            if (!b) {
+              b = document.createElement('div'); b.className = 'bulanik';
+              x.el.querySelector('.foto').insertBefore(b, x.el.querySelector('.foto').firstChild);
+            }
+            b.style.backgroundImage = 'url("' + im.getAttribute('src') + '")';
+            b.classList.add('on');
+          }
+        }
+        if (im.complete && im.naturalWidth) olc(); else im.addEventListener('load', olc);
+      });
+    });
+    return s;
+  }
+  sira = kur();
+  sira.forEach(function (s) { kok.appendChild(s.el); });
+
+  var k = -1, bar = document.getElementById('ilerleme'), say = document.getElementById('say');
+  function goster() {
+    var eski = sira[k]; if (eski) eski.el.classList.remove('on');
+    // Yeni ilan listesi hazırsa tur başında geç (sayfa yenilenmez, müzik kesilmez)
+    if (yeniSira && (k + 1) % sira.length === 0) {
+      kok.innerHTML = ''; sira = yeniSira; yeniSira = null; k = -1;
+      sira.forEach(function (s) { kok.appendChild(s.el); });
+    }
+    if (eski && eski.video) {
+      var ev = eski.el.querySelector('video');
+      setTimeout(function () { ev.pause(); ev.removeAttribute('src'); ev.load(); }, 1200);
+      videoAcik = false; muzikKis(false);
+    }
+    k = (k + 1) % sira.length;
+    var s = sira[k];
+    if (s.video) {
+      var bilgi = siradakiVideo();
+      if (!bilgi) { s.el.classList.remove('on'); return goster(); }
+      return videoGoster(s, bilgi);
+    }
+    s.el.classList.add('on');
+    say.textContent = s.no ? s.no + ' / ' + ILANLAR.length : '';
+    // fotoğraflar slayt süresince sırayla
+    var imgs = s.el.querySelectorAll('.foto img'), adim = s.sure / Math.max(imgs.length, 1);
+    imgs.forEach(function (im, j) {
+      im.classList.remove('on');
+      setTimeout(function () { imgs.forEach(function (x) { x.classList.remove('on'); }); im.style.setProperty('--dur', (adim + 1500) + 'ms'); void im.offsetWidth; im.classList.add('on'); }, j * adim);
+    });
+    bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth;
+    bar.style.transition = 'width ' + s.sure + 'ms linear'; bar.style.width = '100%';
+    setTimeout(goster, s.sure);
+  }
+  function videoGoster(s, bilgi) {
+    var v = s.el.querySelector('video'), bitti = false, guvenlik;
+    s.el.querySelector('.seri').textContent = bilgi.seri.toLocaleUpperCase('tr-TR');
+    s.el.querySelector('h2').textContent = bilgi.baslik;
+    say.textContent = '';
+    function sonra() {
+      if (bitti) return; bitti = true; clearTimeout(guvenlik);
+      v.onended = v.onerror = null; goster();
+    }
+    videoAcik = true; muzikKis(true);
+    v.muted = false; v.src = bilgi.src; v.currentTime = 0;
+    v.onended = sonra;
+    v.onerror = function () { setTimeout(sonra, 1500); };
+    var sure = (bilgi.sure || 60) * 1000;
+    guvenlik = setTimeout(sonra, sure + 15000);   // takılırsa en geç süre+15 sn sonra devam
+    s.el.classList.add('on');
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () { setTimeout(sonra, 3000); }); });
+    bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth;
+    bar.style.transition = 'width ' + sure + 'ms linear'; bar.style.width = '100%';
+  }
+  goster();
+  setInterval(function () {
+    fetch('videolar.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+      .then(function (js) { (new Function(js))(); }).catch(function () {});
+    fetch('ilanlar.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+      .then(function (js) { (new Function(js))(); veriAl(); if (ILANLAR.length) yeniSira = kur(); })
+      .catch(function () { /* internet yoksa eski listeyle devam */ });
+  }, AYAR.yenile);
+})();
+</script>
+</body>
+</html>
