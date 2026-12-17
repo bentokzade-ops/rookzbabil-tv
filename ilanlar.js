@@ -128,7 +128,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Sibel Işıkırık",
-   "tel": "0 507 748 01 72"
+   "tel": "0 507 748 01 72",
+   "foto": "foto/danisman/05077480172.jpg"
   }
  },
  {
@@ -777,7 +778,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Sibel Işıkırık",
-   "tel": "0 507 748 01 72"
+   "tel": "0 507 748 01 72",
+   "foto": "foto/danisman/05077480172.jpg"
   }
  },
  {
@@ -935,7 +937,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Sibel Işıkırık",
-   "tel": "0 507 748 01 72"
+   "tel": "0 507 748 01 72",
+   "foto": "foto/danisman/05077480172.jpg"
   }
  },
  {
@@ -1387,7 +1390,8 @@ window.ILANLAR = [
   ],
   "danisman": {
    "ad": "Sibel Işıkırık",
-   "tel": "0 507 748 01 72"
+   "tel": "0 507 748 01 72",
+   "foto": "foto/danisman/05077480172.jpg"
   }
  },
  {

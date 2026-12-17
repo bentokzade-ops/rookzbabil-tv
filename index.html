@@ -89,6 +89,12 @@
                color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:68px; font-weight:800;
                box-shadow:0 14px 40px rgba(0,0,0,.35); }
   .sil { width:78%; height:78%; margin-top:22%; display:block; }
+  .aile.cok .izgara { left:40px; right:40px; gap:30px 16px; }
+  .aile.cok .kisi { width:232px; }
+  .aile.cok .yuz { width:168px; height:168px; font-size:60px; }
+  .aile.cok .kisi b { font-size:26px; }
+  .aile.cok .kisi small { font-size:14px; }
+  .aile.cok .kisi span { font-size:22px; }
   .aile .yuz img { width:100%; height:100%; object-fit:cover; display:block; }
   .aile .kisi b { margin-top:16px; font-size:29px; font-weight:700; line-height:1.15; white-space:nowrap; }
   .aile .kisi small { margin-top:6px; font-size:16px; letter-spacing:.05em; opacity:.7; white-space:nowrap; }
@@ -203,23 +209,25 @@
     markaHer: 8,         // her 8 ilanda bir marka slaytı
     aileHer: 10,         // her 10 ilanda bir "Rookz Babil Ailesi" (danışmanlar) slaytı
     aileSure: 11000,
-    // Haftanın fırsatı: ilan numarası (boş bırakılırsa gösterilmez); her 15 ilanda bir (7., 22., 37. ...)
-    firsat: { no: '1350988223', her: 15, kayma: 7, sure: 12000 },
+    // Haftanın portföyü: ilan numaraları (sırayla dönüşümlü gösterilir; boş liste = gösterilmez); her 15 ilanda bir (7., 22., 37. ...)
+    firsat: { no: ['1346866412', '1350988223'], her: 15, kayma: 7, sure: 12000, yazi: 'HAFTANIN PORTFÖYÜ' },
     butceHer: 20,        // her 20 ilanda bir "Bütçenize göre" slaytı (5., 25., 45. ... ilandan önce)
     butceKayma: 5,
     butceSure: 12000,
     // İlanı olmayan ekip üyeleri de aile slaytında görünsün (fotoğraf: foto/danisman/<telefon>.jpg)
     ekip: [
       { ad: 'Neval Durmaz', unvan: 'Ofis Yöneticisi', tel: '0 507 445 55 66', foto: 'foto/danisman/05074455566.jpg' },
-      { ad: 'Ramazan Atlı', tel: '0 532 786 15 19', foto: 'foto/danisman/05327861519.jpg' }
+      { ad: 'Ramazan Atlı', tel: '0 532 786 15 19', foto: 'foto/danisman/05327861519.jpg' },
+      { ad: 'Kadir Akboz', tel: '0 538 345 37 30', foto: 'foto/danisman/kadir-akboz.jpg' },
+      { ad: 'Nur Remzenoğlu', tel: '0 507 750 35 93' }
     ],
     // Aile slaytında gösterilmeyecekler (ilan kartlarını etkilemez)
     aileGizle: ['Özlem Y.'],
     // Aile slaytında sabit sıra (listede olmayanlar sona, kendi kurallarıyla eklenir)
     aileSira: ['Özgür Durmaz', 'Neval Durmaz', 'Özkan Tok', 'Hasan Tuğsuz', 'Arda Durmaz', 'Barış Çakırgöz',
-               'Gülser Enç', 'Sultan Yıldırım', 'Mert Tekin', 'Mahmud Ceylan', 'Ramazan Atlı', 'Sibel Işıkırık'],
+               'Gülser Enç', 'Sultan Yıldırım', 'Mert Tekin', 'Mahmud Ceylan', 'Ramazan Atlı', 'Sibel Işıkırık', 'Kadir Akboz', 'Nur Remzenoğlu'],
     // Fotoğrafı olmayanlarda baş harf yerine ikon
-    ikon: { 'Sibel Işıkırık': 'kadin' },
+    ikon: { 'Sibel Işıkırık': 'kadin', 'Nur Remzenoğlu': 'kadin' },
     video: false,        // bilgilendirme videoları kapalı (açmak için true)
     videoHer: 8,         // açıksa: her 8 ilandan sonra bir video
     markaSure: 6000,
@@ -333,7 +341,7 @@
     function oncelik(k) { return /broker|owner/i.test(k.unvan || '') ? 0 : k.unvan ? 1 : 2; }
     function sabit(k) { var x = (AYAR.aileSira || []).indexOf(k.ad); return x < 0 ? 999 : x; }
     l.sort(function (a, b) { return (sabit(a) - sabit(b)) || (oncelik(a) - oncelik(b)) || (!!b.foto - !!a.foto) || (b.n - a.n) || a.ad.localeCompare(b.ad, 'tr'); });
-    var d = document.createElement('div'); d.className = 'slide aile';
+    var d = document.createElement('div'); d.className = 'slide aile' + (l.length > 12 ? ' cok' : '');
     d.innerHTML = '<div class="bas"><img src="logo.png" alt=""><h2>Rookz Babil <em>Ailesi</em></h2></div>' +
       '<div class="izgara">' + l.map(function (k, j) {
         return '<div class="kisi" style="transition-delay:' + (300 + j * 120) + 'ms"><div class="yuz">' +
@@ -345,12 +353,17 @@
   }
 
   // ---- Haftanın fırsatı ----
+  var firsatSira = 0;
   function firsatSlayt() {
-    var f = AYAR.firsat || {}; if (!f.no) return null;
-    var i = ILANLAR.filter(function (x) { return String(x.no) === String(f.no); })[0]; if (!i) return null;
+    var f = AYAR.firsat || {}, liste = [].concat(f.no || []).filter(function (no) {
+      return ILANLAR.some(function (x) { return String(x.no) === String(no); });
+    });
+    if (!liste.length) return null;
+    var no = liste[firsatSira++ % liste.length];
+    var i = ILANLAR.filter(function (x) { return String(x.no) === String(no); })[0];
     var d = ilanSlayt(i); d.classList.add('firsat');
     var b = document.createElement('div'); b.className = 'bant';
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>HAFTANIN FIRSATI';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>' + esc(f.yazi || 'HAFTANIN PORTFÖYÜ');
     d.appendChild(b);
     return d;
   }
@@ -439,6 +452,7 @@
 
   var sira = [], yeniSira = null, kok = document.getElementById('slides');
   function kur() {
+    firsatSira = 0;
     var s = [];
     var vidVar = AYAR.video && (window.VIDEOLAR || []).length > 0;
     ILANLAR.forEach(function (i, n) {
@@ -447,7 +461,7 @@
       if (aile) { var a = aileSlayt(); if (a) s.push({ el: a, sure: AYAR.aileSure }); else aile = false; }
       var butce = !aile && AYAR.butceHer && n % AYAR.butceHer === (AYAR.butceKayma || 0) % AYAR.butceHer;
       if (butce) { var b = butceSlayt(); if (b) s.push({ el: b, sure: AYAR.butceSure }); else butce = false; }
-      var fr = AYAR.firsat || {}, firsat = !aile && !butce && fr.no && fr.her && n % fr.her === (fr.kayma || 0) % fr.her;
+      var fr = AYAR.firsat || {}, firsat = !aile && !butce && [].concat(fr.no || []).length && fr.her && n % fr.her === (fr.kayma || 0) % fr.her;
       if (firsat) { var fs = firsatSlayt(); if (fs) s.push({ el: fs, sure: fr.sure || 12000 }); else firsat = false; }
       if (!aile && !butce && !firsat && n % AYAR.markaHer === 0) s.push({ el: markaSlayt(), sure: AYAR.markaSure });
       s.push({ el: ilanSlayt(i), sure: AYAR.sure, no: n + 1 });
