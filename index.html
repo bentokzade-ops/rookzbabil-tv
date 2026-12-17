@@ -194,6 +194,17 @@
   #sapka { position:absolute; left:-1px; top:-25px; width:52px; height:41px; transform:scaleX(-1) rotate(16deg); display:none;
            filter:drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
   #stage.kis #sapka { display:block; }
+  /* Yılbaşı: logodaki harflerin tepesinde kar + alt şeritte hafif kar yağışı */
+  #logoKar { position:absolute; left:0; top:0; width:100%; height:100%; display:none; pointer-events:none;
+             filter:drop-shadow(0 1px 1px rgba(0,0,60,.35)); }
+  #stage.kis #logoKar { display:block; }
+  #bar > *:not(#barKar):not(#barZemin) { position:relative; z-index:1; }
+  #barZemin { position:absolute; left:0; bottom:0; width:100%; height:46px; display:none; pointer-events:none; z-index:0; }
+  #stage.kis #barZemin { display:block; }
+  #barKar { position:absolute; inset:0; overflow:hidden; pointer-events:none; display:none; z-index:0; }
+  #stage.kis #barKar { display:block; }
+  #barKar i { position:absolute; top:-8px; border-radius:50%; background:#fff; animation:barYag var(--s) linear var(--g) infinite; }
+  @keyframes barYag { from { transform:translate(0,0); } 50% { transform:translate(var(--x),64px); } to { transform:translate(0,130px); } }
   .yilbasi { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
              background:radial-gradient(ellipse at 50% 38%, #1c1cc4 0, var(--blue) 45%, var(--navy) 100%); }
   .yilbasi .isik { position:absolute; left:0; right:0; top:0; height:120px; }
@@ -232,7 +243,10 @@
   <div id="ilerleme"></div>
   <div id="sesUyari">♪ Müzik için kumandada OK'a basın</div>
   <div id="bar">
+    <div id="barKar"></div>
+    <svg id="barZemin" viewBox="0 0 1920 46" preserveAspectRatio="none"><path d="M0 46 L0 24 Q69 10 139 21 Q228 14 317 20 Q425 11 534 21 Q608 15 682 22 Q777 15 872 20 Q946 14 1020 23 Q1140 10 1260 20 Q1357 15 1454 22 Q1544 15 1633 20 Q1716 14 1798 20 Q1865 8 1920 22 L1920 46 Z" fill="#c9d6f5"/><path d="M0 46 L0 31 Q65 21 131 29 Q182 23 232 27 Q285 18 337 30 Q421 17 505 27 Q580 19 654 28 Q702 20 750 27 Q801 17 852 27 Q912 21 972 29 Q1031 17 1090 29 Q1133 23 1177 28 Q1262 20 1346 29 Q1412 18 1478 30 Q1546 20 1615 28 Q1665 22 1715 29 Q1797 21 1879 28 Q1934 23 1920 30 L1920 46 Z" fill="#fff"/></svg>
     <span class="logo"><img src="logo.png" alt="Rookz Babil" />
+      <svg id="logoKar" viewBox="0 0 740 220"><path d="M154 53.0 L156 49.5 L157 47.0 L158 45.3 L159 43.7 L160 42.2 L161 40.6 L162 39.1 L163 37.6 L164 36.1 L165 35.5 L166 34.0 L167 32.4 L168 30.9 L169 30.3 L170 28.7 L171 28.2 L172 26.6 L173 26.1 L174 25.5 L175 24.0 L176 23.5 L177 22.0 L178 21.6 L179 21.2 L180 20.8 L181 19.5 L182 19.2 L183 19.0 L184 18.9 L185 18.7 L186 17.7 L187 17.7 L188 17.7 L189 17.8 L190 18.0 L191 18.2 L192 18.4 L193 18.6 L194 18.9 L195 19.3 L196 19.6 L197 20.0 L198 21.3 L199 21.7 L200 22.1 L201 22.5 L202 22.8 L203 24.2 L204 24.5 L205 24.9 L206 25.2 L207 26.5 L208 26.8 L209 28.0 L210 28.3 L211 28.5 L212 29.7 L213 31.0 L214 31.2 L215 32.4 L216 32.6 L217 33.9 L218 35.1 L219 36.4 L220 37.8 L221 38.2 L222 39.6 L223 41.1 L224 42.7 L225 45.4 L226 47.3 L227 50.5 L229 54.0 L227 54.0 L226 53.0 L225 52.0 L224 50.0 L223 49.0 L222 48.0 L221 47.0 L220 47.0 L219 46.0 L218 45.0 L217 44.0 L216 43.0 L215 43.0 L214 42.0 L213 42.0 L212 41.0 L211 40.0 L210 40.0 L209 40.0 L208 39.0 L207 39.0 L206 38.0 L205 38.0 L204 38.0 L203 38.0 L202 37.0 L201 37.0 L200 37.0 L199 37.0 L198 37.0 L197 36.0 L196 36.0 L195 36.0 L194 36.0 L193 36.0 L192 36.0 L191 36.0 L190 36.0 L189 36.0 L188 36.0 L187 36.0 L186 36.0 L185 37.0 L184 37.0 L183 37.0 L182 37.0 L181 37.0 L180 38.0 L179 38.0 L178 38.0 L177 38.0 L176 39.0 L175 39.0 L174 40.0 L173 40.0 L172 40.0 L171 41.0 L170 41.0 L169 42.0 L168 42.0 L167 43.0 L166 44.0 L165 45.0 L164 45.0 L163 46.0 L162 47.0 L161 48.0 L160 49.0 L159 50.0 L158 51.0 L157 52.0 L156 53.0 Z" fill="#fff"/><path d="M246 54.0 L248 50.5 L249 48.0 L250 45.3 L251 43.7 L252 42.2 L253 40.7 L254 39.2 L255 37.8 L256 37.3 L257 35.8 L258 34.3 L259 32.8 L260 32.3 L261 30.8 L262 30.3 L263 28.8 L264 27.2 L265 26.7 L266 26.2 L267 24.6 L268 24.1 L269 22.6 L270 22.1 L271 21.7 L272 21.3 L273 19.9 L274 19.5 L275 19.2 L276 19.0 L277 18.8 L278 17.6 L279 17.5 L280 17.5 L281 17.5 L282 17.5 L283 17.6 L284 17.8 L285 18.0 L286 18.2 L287 18.5 L288 18.9 L289 19.2 L290 20.6 L291 21.0 L292 21.4 L293 21.8 L294 22.2 L295 23.6 L296 24.0 L297 24.4 L298 24.8 L299 26.2 L300 26.6 L301 26.9 L302 28.2 L303 28.6 L304 29.9 L305 30.2 L306 31.4 L307 32.7 L308 33.0 L309 34.3 L310 35.5 L311 35.8 L312 37.2 L313 38.5 L314 39.9 L315 41.4 L316 43.0 L317 44.6 L318 46.5 L319 50.5 L321 54.0 L319 54.0 L318 52.0 L317 51.0 L316 50.0 L315 49.0 L314 48.0 L313 47.0 L312 46.0 L311 45.0 L310 45.0 L309 44.0 L308 43.0 L307 43.0 L306 42.0 L305 41.0 L304 41.0 L303 40.0 L302 40.0 L301 39.0 L300 39.0 L299 39.0 L298 38.0 L297 38.0 L296 38.0 L295 38.0 L294 37.0 L293 37.0 L292 37.0 L291 37.0 L290 37.0 L289 36.0 L288 36.0 L287 36.0 L286 36.0 L285 36.0 L284 36.0 L283 36.0 L282 36.0 L281 36.0 L280 36.0 L279 36.0 L278 36.0 L277 37.0 L276 37.0 L275 37.0 L274 37.0 L273 37.0 L272 38.0 L271 38.0 L270 38.0 L269 38.0 L268 39.0 L267 39.0 L266 40.0 L265 40.0 L264 40.0 L263 41.0 L262 42.0 L261 42.0 L260 43.0 L259 43.0 L258 44.0 L257 45.0 L256 46.0 L255 46.0 L254 47.0 L253 48.0 L252 49.0 L251 50.0 L250 51.0 L249 53.0 L248 54.0 Z" fill="#fff"/><path d="M331 22.0 L333 18.5 L334 13.9 L335 11.7 L336 10.1 L337 8.8 L338 7.8 L339 7.0 L340 6.6 L341 6.4 L342 6.4 L343 6.6 L344 7.1 L345 7.7 L346 8.6 L347 9.6 L348 10.7 L349 12.1 L350 13.6 L351 15.3 L352 18.5 L354 22.0 L352 22.0 L351 22.0 L350 22.0 L349 22.0 L348 22.0 L347 22.0 L346 22.0 L345 22.0 L344 22.0 L343 22.0 L342 22.0 L341 22.0 L340 22.0 L339 22.0 L338 22.0 L337 22.0 L336 22.0 L335 22.0 L334 22.0 L333 22.0 Z" fill="#fff"/><path d="M378 41.0 L380 37.5 L381 34.9 L382 33.2 L383 31.7 L384 31.3 L385 30.9 L386 30.6 L387 30.3 L388 30.1 L389 29.8 L390 29.6 L391 29.4 L392 29.1 L393 28.9 L394 28.7 L395 28.4 L396 28.1 L397 27.8 L398 27.5 L399 27.2 L400 26.8 L401 26.5 L402 26.1 L403 25.7 L404 25.3 L405 24.8 L406 24.4 L407 22.0 L408 20.5 L409 19.1 L410 17.7 L411 16.3 L412 13.9 L413 12.5 L414 11.2 L415 9.9 L416 8.6 L417 6.4 L418 6.2 L419 5.0 L420 4.9 L421 4.8 L422 4.8 L423 4.8 L424 4.8 L425 4.9 L426 5.1 L427 5.2 L428 5.4 L429 5.6 L430 5.9 L431 6.1 L432 6.4 L433 6.7 L434 7.0 L435 7.3 L436 7.6 L437 7.9 L438 8.1 L439 8.4 L440 8.6 L441 8.8 L442 9.0 L443 9.2 L444 9.3 L445 9.4 L446 9.5 L447 9.6 L448 9.6 L449 9.6 L450 9.6 L451 9.6 L452 9.6 L453 9.6 L454 9.5 L455 9.5 L456 9.5 L457 9.4 L458 9.4 L459 9.4 L460 9.5 L461 9.5 L462 9.6 L463 9.7 L464 9.9 L465 10.1 L466 10.3 L467 10.6 L468 10.9 L469 11.2 L470 11.6 L471 12.0 L472 12.4 L473 12.9 L474 13.4 L475 13.9 L476 14.5 L477 15.0 L478 15.7 L479 16.3 L480 17.0 L481 17.9 L482 19.5 L484 23.0 L482 23.0 L481 23.0 L480 23.0 L479 23.0 L478 23.0 L477 23.0 L476 23.0 L475 23.0 L474 23.0 L473 23.0 L472 23.0 L471 23.0 L470 23.0 L469 23.0 L468 23.0 L467 23.0 L466 23.0 L465 23.0 L464 23.0 L463 23.0 L462 23.0 L461 23.0 L460 23.0 L459 23.0 L458 23.0 L457 23.0 L456 23.0 L455 23.0 L454 23.0 L453 23.0 L452 23.0 L451 23.0 L450 23.0 L449 23.0 L448 23.0 L447 23.0 L446 23.0 L445 23.0 L444 23.0 L443 23.0 L442 23.0 L441 23.0 L440 23.0 L439 23.0 L438 23.0 L437 23.0 L436 23.0 L435 23.0 L434 23.0 L433 23.0 L432 23.0 L431 23.0 L430 23.0 L429 23.0 L428 23.0 L427 23.0 L426 23.0 L425 23.0 L424 23.0 L423 23.0 L422 23.0 L421 23.0 L420 23.0 L419 23.0 L418 24.0 L417 24.0 L416 26.0 L415 27.0 L414 28.0 L413 29.0 L412 30.0 L411 32.0 L410 33.0 L409 34.0 L408 35.0 L407 36.0 L406 38.0 L405 38.0 L404 38.0 L403 38.0 L402 38.0 L401 38.0 L400 38.0 L399 38.0 L398 38.0 L397 38.0 L396 38.0 L395 38.0 L394 38.0 L393 38.0 L392 38.0 L391 38.0 L390 38.0 L389 38.0 L388 38.0 L387 38.0 L386 38.0 L385 38.0 L384 38.0 L383 38.0 L382 39.0 L381 40.0 L380 41.0 Z" fill="#fff"/></svg>
       <svg id="sapka" viewBox="0 0 100 80"><path d="M14 62 Q26 12 66 10 Q92 10 96 44 Q86 28 74 30 Q80 46 86 62 Z" fill="#d81f26"/>
         <path d="M30 60 Q38 24 64 16 Q46 30 42 60 Z" fill="#ff4a4f" opacity=".55"/>
         <circle cx="95" cy="48" r="9" fill="#fff"/><rect x="6" y="56" width="88" height="20" rx="10" fill="#fff"/>
@@ -424,7 +438,19 @@
     return bir + adam + '<div class="yagis">' + t + '</div>';
   }
   // Yılbaşı döneminde logodaki R harfine kırmızı şapka
-  function karAyarla(ac) { document.getElementById('stage').classList.toggle('kis', ac); }
+  function karAyarla(ac) {
+    document.getElementById('stage').classList.toggle('kis', ac);
+    var bk = document.getElementById('barKar');
+    if (ac && !bk.children.length) {
+      var h = '';
+      for (var i = 0; i < 45; i++) {
+        var b = (1.5 + Math.random() * 3).toFixed(1), sn = (4 + Math.random() * 4).toFixed(1);
+        h += '<i style="left:' + (Math.random() * 1920).toFixed(0) + 'px;width:' + b + 'px;height:' + b + 'px;opacity:' + (.3 + Math.random() * .45).toFixed(2) +
+             ';--s:' + sn + 's;--g:-' + (Math.random() * sn).toFixed(1) + 's;--x:' + (Math.random() * 30 - 15).toFixed(0) + 'px"></i>';
+      }
+      bk.innerHTML = h;
+    }
+  }
 
   function markaSlayt() {
     var d = document.createElement('div'); d.className = 'slide marka';
